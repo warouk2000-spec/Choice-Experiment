@@ -1,0 +1,121 @@
+---
+title: "Untitled"
+author: "warou"
+date: "2026-11-21"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+setwd("C:/UN MONTPELLIER/COURS MASTER 2/Choice experiment/RICHARD_WOK")
+library(AlgDesign)
+```
+
+```{r}
+
+# Étape 1 : plan factoriel complet (162 profils)
+prof <- expand.grid(LABEL = factor(1:3), PRIX = factor(1:3), ORIG = factor(1:3),
+                    TENEUR = factor(1:3), BIO = factor(1:2))
+nrow(prof)
+
+# Étape 2 : cartes candidates (A + B), sans cartes dominées
+cand <- merge(prof, prof, by = NULL, suffixes = c("_A", "_B"))
+cand <- subset(cand, !(LABEL_A == LABEL_B & ORIG_A == ORIG_B &
+                       TENEUR_A == TENEUR_B & BIO_A == BIO_B))
+
+# Étape 3 : différences A - B (9 paramètres)
+att <- c("LABEL", "PRIX", "ORIG", "TENEUR", "BIO")
+X <- function(s) model.matrix(~ LABEL + PRIX + ORIG + TENEUR + BIO,
+                              setNames(cand[, paste0(att, s)], att))[, -1]
+D <- as.data.frame(X("_A") - X("_B"))
+
+# Étape 4 : plan D-efficace de 24 cartes
+set.seed(12345)
+des <- optFederov(~ . - 1, data = D, nTrials = 24, criterion = "D", nRepeats = 20)
+des$Dea
+
+# Étape 5 : 3 blocs de 8 cartes (répartition aléatoire)
+ord  <- sample(des$rows)
+plan <- cbind(bloc = rep(1:3, each = 8), carte = rep(1:8, 3), cand[ord, ])
+
+# Étape 6 : échange de A et B sur la moitié des cartes
+sw <- sample(1:24, 12)
+colA <- paste0(att, "_A"); colB <- paste0(att, "_B")
+tmp <- plan[sw, colA]
+plan[sw, colA] <- plan[sw, colB]
+plan[sw, colB] <- tmp
+
+# Vérifications
+sapply(plan[, -(1:2)], table)
+table(plan$bloc, plan$LABEL_A)
+table(plan$BIO_A)
+
+# Étape 7 : valeurs réelles
+lab <- c("Conventionnel", "Fairtrade/Max Havelaar", "Rainforest Alliance")
+prx <- c(1.5, 2.5, 3.5)
+ori <- c("Cote d'Ivoire", "Ghana", "Equateur")
+ten <- c("30 % (lait)", "70 % (noir)", "85 % (noir intense)")
+bio <- c("Non", "Oui")
+
+plan_final <- within(plan, {
+  label_A  <- lab[LABEL_A];  label_B  <- lab[LABEL_B]
+  prix_A   <- prx[PRIX_A];   prix_B   <- prx[PRIX_B]
+  orig_A   <- ori[ORIG_A];   orig_B   <- ori[ORIG_B]
+  teneur_A <- ten[TENEUR_A]; teneur_B <- ten[TENEUR_B]
+  bio_A    <- bio[BIO_A];    bio_B    <- bio[BIO_B]
+})
+
+# Étape 8 : export
+write.csv2(plan_final, "plan_chocolat_v2.csv", row.names = FALSE)
+```
+
+
+```{r cars}
+
+# Étape 1 : plan factoriel complet (72 profils)
+prof <- expand.grid(LABEL = factor(1:3), PRIX = factor(1:3), ORIG = factor(1:2),
+                    BIO = factor(1:2), TYPE = factor(1:2))
+nrow(prof)
+
+# Étape 2 : cartes candidates (A + B), sans cartes dominées
+cand <- merge(prof, prof, by = NULL, suffixes = c("_A", "_B"))
+cand <- subset(cand, !(LABEL_A == LABEL_B & ORIG_A == ORIG_B &
+                       BIO_A == BIO_B & TYPE_A == TYPE_B))
+
+# Étape 3 : plan D-efficace de 16 cartes
+set.seed(12345)
+des <- optFederov(~ ., data = cand, nTrials = 16, criterion = "D", nRepeats = 20)
+des$Dea
+
+# Étape 4 : 2 blocs de 8 cartes
+blk <- optBlock(~ ., withinData = des$design, blocksizes = rep(8, 2))
+plan <- do.call(rbind, lapply(1:2, function(b) cbind(bloc = b, carte = 1:8, blk$Blocks[[b]])))
+sapply(plan[, -(1:2)], table)
+
+# Étape 5 : valeurs réelles
+lab <- c("Conventionnel", "Fairtrade/Max Havelaar", "Rainforest Alliance")
+prx <- c(1.5, 2.5, 3.5)
+ori <- c("Cote d'Ivoire", "Equateur")
+bio <- c("Non", "Oui")
+typ <- c("Lait", "Noir")
+
+plan_final <- within(plan, {
+  label_A <- lab[LABEL_A]; label_B <- lab[LABEL_B]
+  prix_A  <- prx[PRIX_A];  prix_B  <- prx[PRIX_B]
+  orig_A  <- ori[ORIG_A];  orig_B  <- ori[ORIG_B]
+  bio_A   <- bio[BIO_A];   bio_B   <- bio[BIO_B]
+  type_A  <- typ[TYPE_A];  type_B  <- typ[TYPE_B]
+})
+
+# Étape 6 : export
+write.csv(plan_final, "plan_chocolat.csv", row.names = FALSE)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

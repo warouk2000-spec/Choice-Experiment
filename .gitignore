@@ -1,0 +1,15 @@
+# --- Secrets : ne JAMAIS envoyer sur GitHub ---
+.secrets/
+mise_en_ligne.R
+rsconnect/
+jeton_github.txt
+url_google_sheet.txt
+
+# --- Fichiers R / Stata temporaires ---
+.Rhistory
+.RData
+.Rproj.user/
+*.log
+
+# --- Données des répondants (retirer cette ligne pour les publier) ---
+donnees/
