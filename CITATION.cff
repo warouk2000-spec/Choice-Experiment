@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Consumer Valuation of Fairtrade and Rainforest Alliance Chocolate: A Discrete Choice Experiment"
+authors:
+  - family-names: Koudjom
+    given-names: Warou
+    affiliation: "Université de Montpellier"
+type: software
+version: 1.0.0
+date-released: 2026-12-16
+license: MIT
+repository-code: "https://github.com/warouk2000-spec/Choice-Experiment"
+keywords:
+  - discrete choice experiment
+  - willingness to pay
+  - Fairtrade
+  - Rainforest Alliance
+  - chocolate
+  - mixed logit

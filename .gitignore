@@ -22,3 +22,4 @@ resultats/
 *.dta
 *.csv
 !plan_chocolat_v2.csv
+README.txt

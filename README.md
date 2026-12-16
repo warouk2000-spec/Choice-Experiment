@@ -85,7 +85,7 @@ This script publishes the app on shinyapps.io.
 
 **Survey link:** <https://warou.shinyapps.io/dce-chocolat/>
 
-The QR codes are in `QR_questionnaire_chocolat.png` and `QR_enquete_chocolat_affiche.png`.
+The QR codes (`QR_questionnaire_chocolat.png`, `QR_enquete_chocolat_affiche.png`) are not included in the repository.
 
 **Notes:**
 - This file contains the shinyapps secret key: **do not share it**.
@@ -159,7 +159,22 @@ Model attributes: `fairtrade rainforest civ ghana t70 t85 bio prix`.
 2. Run `recuperer_donnees.R`.
 3. In Stata, run `1_nettoyage_base.do`, then `2_statistiques_descriptives.do`, then `3_modeles.do`.
 
-## Do not share
+## Data availability
+
+The respondents' data (`donnees/`) and the results (`resultats/`, `graphiques/`) are not published, to protect respondents' privacy. Only the code and the experimental design (`plan_chocolat_v2.csv`) are shared.
+
+## Not included (private)
 
 - `.secrets/` (Google token)
 - `mise_en_ligne.R` (shinyapps key)
+- `url_google_sheet.txt`
+
+## How to cite
+
+Koudjom, W. (2026). *Consumer Valuation of Fairtrade and Rainforest Alliance Chocolate: A Discrete Choice Experiment* [Computer software]. Université de Montpellier. https://github.com/warouk2000-spec/Choice-Experiment
+
+See also `CITATION.cff` (GitHub's "Cite this repository" button).
+
+## License
+
+Code released under the MIT License (see `LICENSE`).
